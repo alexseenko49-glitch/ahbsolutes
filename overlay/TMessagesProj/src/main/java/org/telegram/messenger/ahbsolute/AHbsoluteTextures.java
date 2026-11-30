@@ -60,7 +60,7 @@ public class AHbsoluteTextures {
                 canvas.drawPath(shape, frost);
             }
             if (grain != null) {
-                grain.setAlpha(Math.round((dark ? 255 : 200) * alpha));
+                grain.setAlpha(Math.round((dark ? 170 : 140) * alpha));
                 canvas.drawPath(shape, grain);
             }
         } catch (Throwable ignored) { }
