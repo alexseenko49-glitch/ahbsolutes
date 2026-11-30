@@ -100,9 +100,9 @@ public class AHbsoluteAurora {
             canvas.save();
             canvas.clipOutPath(p);
             // the shape itself is clipped away, only its shadow layer stays (hardware-accelerated since Android 9)
-            int sc = dark ? 0x73000000 : 0x29105A50;
+            int sc = dark ? 0x80000000 : 0x1F103C36;
             shadow.setColor(0xFF000000);
-            shadow.setShadowLayer(AndroidUtilities.dp(big ? 13 : 9), 0, AndroidUtilities.dp(big ? 7 : 4),
+            shadow.setShadowLayer(AndroidUtilities.dp(big ? 14 : 9), 0, AndroidUtilities.dp(big ? 5 : 3),
                     Color.argb(Math.round(Color.alpha(sc) * alpha), Color.red(sc), Color.green(sc), Color.blue(sc)));
             canvas.drawPath(p, shadow);
             canvas.restore();
@@ -112,28 +112,19 @@ public class AHbsoluteAurora {
         fill.setShader(null);
         fill.setColor((base & 0x00FFFFFF) | (a << 24));
         canvas.drawPath(p, fill);
-        if (tint) {
-            fill.setColor(dark ? 0x122DD4BF : 0x0F0FB5A4);
-            canvas.drawPath(p, fill);
-        }
-        // 2b. frosted texture + fine grain (assets from the texture pass)
-        AHbsoluteTextures.overGlass(canvas, p, alpha * Math.min(1f, 0.35f + opacity), dark);
+
         // 3. light from the top
         float lh = Math.min(r.height(), AndroidUtilities.dp(90));
-        light.setShader(new LinearGradient(0, r.top, 0, r.top + lh, dark ? 0x17FFFFFF : 0x8CFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
+        float lh2 = Math.min(r.height(), AndroidUtilities.dp(48));
+        light.setShader(new LinearGradient(0, r.top, 0, r.top + lh2, dark ? 0x0DFFFFFF : 0x99FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
         light.setAlpha(Math.round(255 * alpha));
         canvas.drawPath(p, light);
         // 4. hairline rim
         hair.setStrokeWidth(Math.max(1f, AndroidUtilities.density * 0.75f));
-        hair.setColor(dark ? 0x14FFFFFF : 0xBFFFFFFF);
+        hair.setColor(dark ? 0x12FFFFFF : 0x0F0A1E1A);
         hair.setAlpha(Math.round(Color.alpha(hair.getColor()) * alpha));
         canvas.drawPath(p, hair);
-        // 5. specular aurora arc: bright in the top-left corner, gone by the middle
-        spec.setStrokeWidth(AndroidUtilities.dp(1.3f));
-        spec.setShader(new LinearGradient(r.left, r.top, r.left + r.width() * 0.55f, r.top + r.height() * 0.9f,
-                new int[]{dark ? 0xD95EEAD4 : 0xB314B8A6, dark ? 0x40818CF8 : 0x33818CF8, 0x00818CF8}, new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
-        spec.setAlpha(Math.round(255 * alpha));
-        canvas.drawPath(p, spec);
+        // (no coloured rims: the professional look is surface + hairline + soft light + depth)
     }
 
     /** glowing aurora pill on the left of an unread chat card */
@@ -180,16 +171,9 @@ public class AHbsoluteAurora {
         if (!on() || b == null || b.width() <= 0) return false;
         tmp.set(b);
         float r = tmp.height() / 2f;
-        boolean dark = dark();
-        tab.setShader(new LinearGradient(tmp.left, 0, tmp.right, 0, new int[]{TEAL, CYAN, INDIGO}, null, Shader.TileMode.CLAMP));
-        tab.setAlpha(dark ? 70 : 52);
-        tab.setShadowLayer(AndroidUtilities.dp(8), 0, 0, dark ? 0x552DD4BF : 0x332DD4BF);
+        tab.setShader(null);
+        tab.setColor(dark() ? 0x1F2DD4BF : 0x1A0D9488);
         canvas.drawRoundRect(tmp, r, r, tab);
-        tab.clearShadowLayer();
-        tabRim.setStyle(Paint.Style.STROKE);
-        tabRim.setStrokeWidth(Math.max(1f, AndroidUtilities.dp(1)));
-        tabRim.setShader(new LinearGradient(tmp.left, tmp.top, tmp.right, tmp.bottom, dark ? 0x995EEAD4 : 0x8014B8A6, dark ? 0x40818CF8 : 0x33818CF8, Shader.TileMode.CLAMP));
-        canvas.drawRoundRect(tmp, r, r, tabRim);
         return true;
     }
 
@@ -198,9 +182,8 @@ public class AHbsoluteAurora {
     /** DialogCell unread counter: aurora gradient fill while drawing (the shared paint is restored right after) */
     public static void counterOn(Paint p, RectF r) {
         try {
-            if (!on() || p != Theme.dialogs_countPaint) return;
-            p.setShader(new LinearGradient(r.left, r.top, r.right, r.bottom, TEAL, INDIGO, Shader.TileMode.CLAMP));
-            counted.put(p, Boolean.TRUE);
+            // professional look: solid accent counters straight from the palette; nothing to change here
+            if (p == null || r == null) return;
         } catch (Throwable ignored) { }
     }
 
@@ -220,16 +203,23 @@ public class AHbsoluteAurora {
 
     /** the living wallpaper: slow drift and breathing scale + depth vignette; same geometry everywhere so screens line up */
     public static void drawLiving(Canvas canvas, Bitmap b, int w, int h) {
-        float t = phase(26000) * (float) Math.PI * 2f;
-        float s = 1.10f + 0.03f * (float) Math.sin(t * 2f);
-        float dx = (float) Math.sin(t) * w * 0.035f, dy = (float) Math.cos(t * 0.75f) * h * 0.02f;
+        float t = phase(48000) * (float) Math.PI * 2f;
+        float s = 1.06f + 0.015f * (float) Math.sin(t * 2f);
+        float dx = (float) Math.sin(t) * w * 0.018f, dy = (float) Math.cos(t * 0.75f) * h * 0.01f;
         canvas.save();
         canvas.translate(w / 2f + dx, h / 2f + dy);
         canvas.scale(s, s);
         canvas.translate(-w / 2f, -h / 2f);
         AHbsoluteProfile.drawCover(canvas, b, w, h);
         canvas.restore();
-        vignette(canvas, w, h);
+        veil(canvas, w, h);
+    }
+
+    /** the wallpaper is a quiet backdrop: a page-coloured veil keeps it from competing with the content */
+    public static void veil(Canvas canvas, int w, int h) {
+        vignette.setShader(null);
+        vignette.setColor(dark() ? 0x8C06100F : 0x59EEF4F2);
+        canvas.drawRect(0, 0, w, h, vignette);
     }
 
     /** depth: darker (night) / lighter (day) at the very top and bottom */
@@ -246,6 +236,6 @@ public class AHbsoluteAurora {
 
     /** keeps a living wallpaper / turning rings moving (~25 fps, only in Design 2) */
     public static void tick(View v) {
-        if (v != null && on()) v.postInvalidateDelayed(40);
+        if (v != null && living()) v.postInvalidateDelayed(40);
     }
 }

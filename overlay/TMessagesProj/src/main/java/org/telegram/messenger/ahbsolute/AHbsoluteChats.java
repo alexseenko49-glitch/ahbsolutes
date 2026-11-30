@@ -56,6 +56,35 @@ public class AHbsoluteChats extends RecyclerView.ItemDecoration {
         } catch (Throwable e) { return false; }
     }
 
+    /** Design 2: the chats sit on one grouped sheet (inset, 22dp corners at the real start / end of the list) */
+    private void drawSheet(Canvas canvas, RecyclerView parent, boolean overWallpaper, int color) {
+        float top = Float.NaN, bottom = Float.NaN, left = 0, right = 0, alpha = 1f;
+        View first = null, last = null;
+        for (int i = 0; i < parent.getChildCount(); i++) {
+            View v = parent.getChildAt(i);
+            if (!(v instanceof DialogCell) || v.getVisibility() != View.VISIBLE) continue;
+            float t = v.getTop() + v.getTranslationY(), b = v.getBottom() + v.getTranslationY();
+            if (Float.isNaN(top) || t < top) { top = t; first = v; }
+            if (Float.isNaN(bottom) || b > bottom) { bottom = b; last = v; }
+            left = v.getLeft(); right = v.getRight();
+            alpha = Math.min(alpha, Math.max(0.0f, v.getAlpha()));
+        }
+        if (first == null) return;
+        float rad = AndroidUtilities.dp(22);
+        boolean roundTop = !isDialogAt(parent, parent.getChildAdapterPosition(first) - 1);
+        boolean roundBottom = !isDialogAt(parent, parent.getChildAdapterPosition(last) + 1);
+        // corners that are not real list ends continue past the screen edge
+        rect.set(left, roundTop ? top : top - rad * 2, right, roundBottom ? bottom : bottom + rad * 2);
+        float op = overWallpaper ? Math.max(10, Math.min(100, AHbsoluteProfile.glassOpacity())) / 100f : 1f;
+        AHbsoluteAurora.card(canvas, rect, rad, rad, Math.max(0.6f, alpha), color, op, false, false);
+    }
+
+    private static boolean isDialogAt(RecyclerView parent, int position) {
+        if (position < 0 || parent.getAdapter() == null || position >= parent.getAdapter().getItemCount()) return false;
+        RecyclerView.ViewHolder h = parent.findViewHolderForAdapterPosition(position);
+        return h == null || h.itemView instanceof DialogCell; // off screen: assume the list continues
+    }
+
     /* ---- Aurora entrance: chats float in one after another when the list appears ---- */
     private static final java.util.WeakHashMap<View, Boolean> shown = new java.util.WeakHashMap<>();
     private final java.util.WeakHashMap<RecyclerView, Long> listStart = new java.util.WeakHashMap<>();
@@ -116,6 +145,13 @@ public class AHbsoluteChats extends RecyclerView.ItemDecoration {
         if (!(view instanceof DialogCell)) return;
         try {
             boolean on = on();
+            if (on && AHbsoluteAurora.on() && cards()) {
+                out.left = out.right = AndroidUtilities.dp(12);
+                out.top = out.bottom = 0;
+                clip(view, false);
+                entrance(view, parent);
+                return;
+            }
             boolean cards = on && cards();
             int gap = on ? AndroidUtilities.dp(Math.max(0, Math.min(24, spacing()))) : 0;
             if (cards) gap = Math.max(gap, AndroidUtilities.dp(6));
@@ -172,26 +208,16 @@ public class AHbsoluteChats extends RecyclerView.ItemDecoration {
             int color = Theme.getColor(Theme.key_windowBackgroundWhite);
             float r = AndroidUtilities.dp(radius());
             boolean aurora = AHbsoluteAurora.on();
+            if (aurora) {
+                drawSheet(canvas, parent, b != null, color);
+                AHbsoluteAurora.tick(parent);
+                return;
+            }
             for (int i = 0; i < parent.getChildCount(); i++) {
                 View v = parent.getChildAt(i);
                 if (!(v instanceof DialogCell) || v.getVisibility() != View.VISIBLE) continue;
                 rect.set(v.getLeft() + v.getTranslationX(), v.getTop() + v.getTranslationY(), v.getRight() + v.getTranslationX(), v.getBottom() + v.getTranslationY());
-                if (aurora) {
-                    // Aurora card: frosted glass over the wallpaper, or a solid card with the same light / rim / shadow
-                    DialogCell cell = (DialogCell) v;
-                    boolean un = unread(cell);
-                    float op = b != null ? Math.max(10, Math.min(100, AHbsoluteProfile.glassOpacity())) / 100f : 1f;
-                    AHbsoluteAurora.card(canvas, rect, r, r, v.getAlpha(), color, op, un, false);
-                    if (un) AHbsoluteAurora.unreadPill(canvas, rect, v.getAlpha());
-                    try {
-                        org.telegram.messenger.ImageReceiver av = cell.avatarImage;
-                        float aw = av.getImageWidth();
-                        if (aw > 0) {
-                            float cx = rect.left + av.getImageX() + aw / 2f, cy = rect.top + av.getImageY() + av.getImageHeight() / 2f;
-                            AHbsoluteAurora.avatarRing(canvas, cx, cy, aw / 2f, un, v.getAlpha() * cell.getScaleX());
-                        }
-                    } catch (Throwable ignored) { }
-                } else if (b != null) {
+                if (b != null) {
                     AHbsoluteProfile.drawGlassSection(canvas, rect, r, r, v.getAlpha(), color);
                 } else {
                     paint.setColor(color);

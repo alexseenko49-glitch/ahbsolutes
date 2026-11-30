@@ -107,8 +107,13 @@ public class AHbsoluteDesign {
                     AHbsoluteUi.putStr("bar_margin", "14");
                     AHbsoluteUi.putStr("prof_av_pos", "1");
                     AHbsoluteUi.putStr("prof_name_align", "4");
-                    AHbsoluteUi.putStr("prof_glass_op", night ? "48" : "55");
-                    AHbsoluteUi.putStr("msgglass_op", night ? "52" : "60");
+                    AHbsoluteUi.putStr("prof_glass_op", night ? "80" : "88");
+                    AHbsoluteUi.putStr("prof_wp_blur", "2");
+                    AHbsoluteUi.putStr("chat_radius", "22");
+                    AHbsoluteUi.putStr("bar_radius", "99");
+                    // clean bubbles: solid surfaces and the teal → indigo gradient of your own messages
+                    if (AHbsoluteUi.getBool("msgglass")) AHbsoluteUi.toggle(c, "msgglass");
+                    if (AHbsoluteUi.getBool("livewall")) AHbsoluteUi.toggle(c, "livewall");
                     if (!AHbsoluteUi.getBool("textfall")) AHbsoluteUi.toggle(c, "textfall");
                 }
             } else {

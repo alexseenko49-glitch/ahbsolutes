@@ -315,7 +315,10 @@ public class AHbsoluteProfile {
     /** wallpaper drawing used by every screen: living (Aurora) or still */
     public static void drawWall(Canvas canvas, Bitmap b, int w, int h) {
         if (AHbsoluteAurora.living()) AHbsoluteAurora.drawLiving(canvas, b, w, h);
-        else drawCover(canvas, b, w, h);
+        else {
+            drawCover(canvas, b, w, h);
+            if (AHbsoluteAurora.on()) AHbsoluteAurora.veil(canvas, w, h);
+        }
     }
 
     /** width-fit from the top (matches the banner with position "top"), otherwise centre crop */
