@@ -742,7 +742,7 @@ if "msgglass" in FEATS:
             (r'(generatePath\(path, bounds, padding, rad, smallRad, nearRad, top, drawFullBottom, drawFullTop, paintToUse != null\);\s*\}\s*)canvas\.drawPath\(path, p\);',
              lambda m: m.group(1) + 'final boolean ahbGlass = paintToUse == null && ' + AHG + '.on();\n'
                        '        final int ahbAlpha = p.getAlpha();\n'
-                       '        if (ahbGlass) p.setAlpha((int) (ahbAlpha * ' + AHG + '.bodyAlpha()));\n'
+                       '        if (ahbGlass) p.setAlpha((int) (ahbAlpha * ' + AHG + '.bodyAlpha(isOut)));\n'
                        '        canvas.drawPath(path, p);\n'
                        '        if (ahbGlass) { p.setAlpha(ahbAlpha); ' + AHG + '.drawBubble(canvas, path, bounds, isOut); }', 1, 1),
         ])

@@ -45,9 +45,9 @@ public class AHbsoluteThemes {
         // Absolute Design 1 Night: near-black, glowing violet
         {1, 0xFF16151CL, 0xFF0C0B10L, 0xFFF3F2F8L, 0xFF8F8D9CL, 0xFFA48BFFL, 0xFF16151CL, 0xFF221F2BL, 0xFF6444E8L, 0xFFFFFFFFL, 0xFFBBA8FFL},
         // Absolute Design 2 «Aurora»: fresh mint / teal
-        {0, 0xFFFFFFFFL, 0xFFEEF5F3L, 0xFF0E1A17L, 0xFF7E908BL, 0xFF0FB5A4L, 0xFF0EA39BL, 0xFFFFFFFFL, 0xFF14B8A6L, 0xFFFFFFFFL, 0xFF0B8C80L},
+        {0, 0xFFFFFFFFL, 0xFFEEF4F2L, 0xFF0B1F1CL, 0xFF4A5F5BL, 0xFF0FB5A4L, 0xFF0EA39BL, 0xFFFFFFFFL, 0xFF0C7369L, 0xFFFFFFFFL, 0xFF0B8C80L},
         // Absolute Design 2 Night: deep green-black, glowing aurora teal
-        {1, 0xFF0F1716L, 0xFF090F0EL, 0xFFEAF6F3L, 0xFF83A09AL, 0xFF2DD4BFL, 0xFF0F1716L, 0xFF16221FL, 0xFF0D9488L, 0xFFFFFFFFL, 0xFF5EEAD4L},
+        {1, 0xFF131D1CL, 0xFF06100FL, 0xFFECF5F3L, 0xFFA3B7B3L, 0xFF2DD4BFL, 0xFF0F1716L, 0xFF131D1CL, 0xFF0C7369L, 0xFFFFFFFFL, 0xFF5EEAD4L},
     };
 
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("ahb_theme_ui", Context.MODE_PRIVATE); }
@@ -177,8 +177,9 @@ public class AHbsoluteThemes {
         long accent = dark ? MINT : 0xFF0D9488L;
         long onAccent = dark ? 0xFF04201CL : 0xFFFFFFFFL;
         long glassBase = dark ? 0xFF101A19L : 0xFFF7FBFAL;
-        // your messages: teal → indigo gradient
-        put(s, "chat_outBubbleGradient", dark ? 0xFF4F46E5L : 0xFF6366F1L);
+        // your messages: deep teal → indigo diagonal (white text ≥ 4.5:1 on the whole bubble)
+        put(s, "chat_outBubble", 0xFF0C7369L); put(s, "chat_outBubbleSelected", 0xFF0C7369L);
+        put(s, "chat_outBubbleGradient", 0xFF5457E8L);
         put(s, "chat_outBubbleGradientSelectedOverlay", 0x14000000L);
         // liquid glass panels (top panel, bottom tabs, chat header, input island, menus, sheets)
         put(s, "glass_targetMainTabs", glassBase); put(s, "glass_targetMainTopPanel", glassBase);

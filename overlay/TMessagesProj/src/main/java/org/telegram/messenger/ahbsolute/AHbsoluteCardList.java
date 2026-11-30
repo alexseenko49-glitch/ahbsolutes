@@ -79,7 +79,7 @@ public class AHbsoluteCardList extends LinearLayout {
             for (int k = i; k <= j; k++) groups.put(getChildAt(k), g);
             if (AHbsoluteAurora.on()) {
                 // Liquid Glass over the screen wallpaper (host = this list: the frosted copy lines up while scrolling)
-                AHbsoluteAurora.glass(canvas, this, g, r, r, 1f, color, glass ? Math.max(10, Math.min(100, AHbsoluteProfile.glassOpacity())) / 100f : 1f, AHbsoluteAurora.KIND_CARD);
+                AHbsoluteAurora.glass(canvas, this, g, r, r, 1f, color, glass ? Math.max(10, Math.min(100, AHbsoluteProfile.glassOpacity())) / 100f : 1f, AHbsoluteAurora.KIND_SECTION);
             } else if (glass) {
                 AHbsoluteProfile.drawGlassSection(canvas, g, r, r, 1f, color);
             } else {
