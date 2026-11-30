@@ -5,7 +5,7 @@ Required patches fail loudly (exit 1) so CI never silently builds something half
 import os, re, sys, json
 
 SAFE = "--safe" in sys.argv
-FEATS = {"menu", "avatar", "settings", "title", "streak", "blur", "splash", "anim", "profile", "edit", "pwall", "playout", "repost", "main", "msgglass", "fall", "order", "mini"}
+FEATS = {"menu", "avatar", "settings", "title", "streak", "blur", "splash", "anim", "profile", "edit", "pwall", "playout", "repost", "main", "msgglass", "fall", "order", "mini", "d2ui"}
 for _a in sys.argv[1:]:
     if _a.startswith("--features="):
         FEATS = {x.strip() for x in _a.split("=", 1)[1].split(",") if x.strip()}
@@ -575,7 +575,7 @@ def subs_all(path, rules):
     return t, None
 
 AHP = "org.telegram.messenger.ahbsolute.AHbsoluteProfile"
-pfa_path = one("ProfileActivity.java") if ({"pwall", "playout", "repost", "main", "msgglass", "fall", "order", "mini"} & FEATS) else None
+pfa_path = one("ProfileActivity.java") if ({"pwall", "playout", "repost", "main", "msgglass", "fall", "order", "mini", "d2ui"} & FEATS) else None
 
 # ---- group "pwall": own picture as profile wallpaper + glass profile (ProfileActivity + RecyclerListView) ----
 if "pwall" in FEATS:
@@ -779,11 +779,11 @@ if "order" in FEATS:
         AHO = "org.telegram.messenger.ahbsolute.AHbsoluteOrder"
         o_new, e = subs_all(dca3, [
             # the list of the main screen: moved chats are put where the user left them
-            (r'if \(dialogsType == DIALOGS_TYPE_DEFAULT\) \{\s*return messagesController\.getDialogs\(folderId\);',
-             'if (dialogsType == DIALOGS_TYPE_DEFAULT) {\n            return ' + AHO + '.apply(messagesController.getDialogs(folderId), folderId);', 1, 1),
+            (r'(if \(dialogsType == DIALOGS_TYPE_DEFAULT\) \{(?:\s*if \(folderId == 0 && isAllChatsUnreadOnlyList\(\)\) \{\s*return messagesController\.dialogsUnreadOnly;\s*\})?\s*)return messagesController\.getDialogs\(folderId\);',
+             lambda m: m.group(1) + 'return ' + AHO + '.apply(messagesController.getDialogs(folderId), folderId);', 1, 1),
             # dragging in selection mode: also unpinned chats (main list only)
-            (r'if \(!allowMoving \|\| dialog == null \|\| !isDialogPinned\(dialog\) \|\| DialogObject\.isFolderDialogId\(dialogId\)\) \{',
-             'if (!allowMoving || dialog == null || !(isDialogPinned(dialog) || (' + AHO + '.on() && parentPage.dialogsType == DIALOGS_TYPE_DEFAULT)) || DialogObject.isFolderDialogId(dialogId)) {', 1, 1),
+            (r'if \(!allowMoving \|\| dialog == null \|\| !isDialogPinned\(dialog\) \|\| DialogObject\.isFolderDialogId\(dialogId\)( \|\| isPageUnreadOnly\(parentPage\))?\) \{',
+             lambda m: 'if (!allowMoving || dialog == null || !(isDialogPinned(dialog) || (' + AHO + '.on() && parentPage.dialogsType == DIALOGS_TYPE_DEFAULT)) || DialogObject.isFolderDialogId(dialogId)' + (m.group(1) or '') + ') {', 1, 1),
             (r'(TLRPC\.Dialog dialog = getMessagesController\(\)\.dialogs_dict\.get\(dialogId\);\s*)if \(dialog == null \|\| !isDialogPinned\(dialog\) \|\| DialogObject\.isFolderDialogId\(dialogId\)\) \{\s*return false;\s*\}',
              lambda m: m.group(1) + 'if (dialog == null || !(isDialogPinned(dialog) || (' + AHO + '.on() && parentPage.dialogsType == DIALOGS_TYPE_DEFAULT)) || DialogObject.isFolderDialogId(dialogId)) {\n                return false;\n            }\n'
                        '            final long ahbSrcId = source.itemView instanceof DialogCell ? ((DialogCell) source.itemView).getDialogId() : 0;\n'
@@ -831,6 +831,40 @@ if "mini" in FEATS:
             print("ok: mini profile: 📎 button + [Профиль] links open in AHbsolute")
         else:
             print("WARN: mini feature skipped:", e1 or e2 or e3)
+
+# ---- group "d2ui": Absolute Design 2 global interface — Inter typeface, aurora folder pill, gradient unread counters ----
+if "d2ui" in FEATS:
+    au = one("AndroidUtilities.java")
+    ftv = one("FilterTabsView.java")
+    dcl3 = one("DialogCell.java")
+    AHA = "org.telegram.messenger.ahbsolute.AHbsoluteAurora"
+    applied = []
+    if au:
+        t_new, e = subs_all(au, [
+            (r'(public static Typeface bold\(\) \{\s*if \(mediumTypeface == null\) \{)',
+             r'\1' + '\n            Typeface ahb = org.telegram.messenger.ahbsolute.AHbsoluteFonts.bold();\n            if (ahb != null) return mediumTypeface = ahb;', 1, 1),
+            (r'(public static Typeface getTypeface\(String assetPath\) \{)',
+             r'\1' + '\n        Typeface ahbT = org.telegram.messenger.ahbsolute.AHbsoluteFonts.forAsset(assetPath);\n        if (ahbT != null) return ahbT;', 1, 1),
+        ])
+        if t_new: write(au, t_new); applied.append("font")
+        else: print("WARN: d2ui font:", e)
+    if ftv:
+        f_new, e = subs_all(ftv, [
+            (r'selectorDrawable\.setAlpha\(31\);\s*selectorDrawable\.draw\(canvas\);',
+             'if (!' + AHA + '.tabPill(canvas, selectorDrawable.getBounds())) {\n                selectorDrawable.setAlpha(31);\n                selectorDrawable.draw(canvas);\n            }', 1, 1),
+        ])
+        if f_new: write(ftv, f_new); applied.append("tabs")
+        else: print("WARN: d2ui tabs:", e)
+    if dcl3:
+        c_new, e = subs_all(dcl3, [
+            (r'canvas\.drawRoundRect\(rect, dp\(11\.5f\), dp\(11\.5f\), paint\);',
+             AHA + '.counterOn(paint, rect);\n                    canvas.drawRoundRect(rect, dp(11.5f), dp(11.5f), paint);\n                    ' + AHA + '.counterOff(paint);', 1, 0),
+        ])
+        if c_new: write(dcl3, c_new); applied.append("counters")
+        else: print("WARN: d2ui counters:", e)
+    if applied:
+        features["d2ui"] = True
+        print("ok: Design 2 interface hooks:", ", ".join(applied))
 
 # ---- always: second launcher icon "AHbsolute ⚙" (opens AHbsoluteStandaloneActivity: avatar shape, etc.) ----
 def patch_manifest():

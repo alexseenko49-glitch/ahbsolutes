@@ -390,6 +390,8 @@ public class AHbsoluteSettingsUi {
         list.addCard(design, -2);
         list.addCard(design2, -2);
         uiCheck(c, list, t("Живые обои (Aurora)", "Living wallpaper (Aurora)"), "livewall", true);
+        check(c, list, t("Шрифт Inter (Aurora)", "Inter typeface (Aurora)"), AHbsoluteUi.getBool("d2font"), true,
+                () -> { AHbsoluteUi.toggle(c, "d2font"); Toast.makeText(c, t("Шрифт сменится после перезапуска приложения", "The font changes after restarting the app"), Toast.LENGTH_LONG).show(); });
         check(c, list, t("Встряхнуть — сменить дизайн", "Shake to switch design"), AHbsoluteShake.enabled(), false,
                 () -> AHbsoluteShake.setEnabled(c, !AHbsoluteShake.enabled()));
         info(c, list, AHbsoluteDesign.subtitle() + "\n\n" + AHbsoluteDesign.subtitle2() + "\n\n"

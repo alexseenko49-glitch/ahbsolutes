@@ -94,12 +94,12 @@ public class AHbsoluteThemes {
         put(s, "dialogBackground", bg); put(s, "dialogBackgroundGray", gray);
         put(s, "dialogTextBlack", text); put(s, "dialogTextGray", hint); put(s, "dialogTextGray2", hint);
         put(s, "dialogTextGray3", hint); put(s, "dialogTextGray4", hint); put(s, "dialogTextBlue", acc);
-        put(s, "dialogTextBlue2", acc); put(s, "dialogTextBlue3", acc); put(s, "dialogTextBlue4", acc);
+        put(s, "dialogTextBlue2", acc); put(s, "dialogTextBlue4", acc);
         put(s, "dialogTextLink", link); put(s, "dialogLinkSelection", 0x33888888L);
         put(s, "dialogButton", acc); put(s, "dialogButtonSelector", 0x22888888L);
         put(s, "dialogInputField", hint); put(s, "dialogInputFieldActivated", acc);
-        put(s, "divider", 0x22888888L); put(s, "listSelector", 0x22888888L);
-        put(s, "key_graySection", gray); put(s, "graySection", gray); put(s, "graySectionText", acc);
+        put(s, "divider", 0x22888888L); put(s, "listSelectorSDK21", 0x22888888L);
+        put(s, "graySection", gray); put(s, "key_graySectionText", acc);
         put(s, "chats_name", text); put(s, "chats_message", hint); put(s, "chats_message_threeLines", hint);
         put(s, "chats_nameMessage", acc); put(s, "chats_nameMessage_threeLines", acc);
         put(s, "chats_attachMessage", acc); put(s, "chats_draft", 0xFFE05252L);
@@ -113,10 +113,7 @@ public class AHbsoluteThemes {
         put(s, "chat_wallpaper", gray);
         put(s, "chat_inBubble", bIn); put(s, "chat_inBubbleSelected", bIn); put(s, "chat_inBubbleShadow", 0x00000000L);
         put(s, "chat_outBubble", bOut); put(s, "chat_outBubbleSelected", bOut); put(s, "chat_outBubbleShadow", 0x00000000L);
-        if (IDS[i].startsWith("design2")) {
-            // Aurora: your messages are a teal → indigo gradient
-            put(s, "chat_outBubbleGradient", P[i][0] == 1 ? 0xFF4F46E5L : 0xFF6366F1L);
-        }
+        if (IDS[i].startsWith("design2")) aurora(s, P[i][0] == 1, bg, gray, text, hint, acc);
         put(s, "chat_messageTextIn", text); put(s, "chat_messageTextOut", tOut);
         put(s, "chat_messageLinkIn", link); put(s, "chat_messageLinkOut", link);
         put(s, "chat_inTimeText", hint); put(s, "chat_outTimeText", tOut);
@@ -152,7 +149,7 @@ public class AHbsoluteThemes {
         put(s, "inappPlayerBackground", bg); put(s, "inappPlayerTitle", acc); put(s, "inappPlayerPerformer", hint);
         put(s, "inappPlayerClose", hint); put(s, "emptyListPlaceholder", hint);
         put(s, "progressCircle", acc); put(s, "featuredStickers_addButton", acc);
-        put(s, "player_actionBar", bg); put(s, "player_button", hint); put(s, "player_progress", acc);
+        put(s, "player_actionBarTitle", text); put(s, "player_actionBarSubtitle", hint); put(s, "player_actionBarItems", hint); put(s, "player_button", hint); put(s, "player_progress", acc);
 
         byte[] head = s.toString().getBytes(StandardCharsets.UTF_8);
         byte[] img;
@@ -168,6 +165,92 @@ public class AHbsoluteThemes {
             }
         }
         return f;
+    }
+
+    /**
+     * Absolute Design 2 «Aurora»: the full palette — folder tabs, bottom glass tabs, glass panels, counters, avatars,
+     * floating button, chat header and input, menus, sheets, switches, profile. Key names verified against Telegram's
+     * ThemeColors (13.3.1).
+     */
+    private static void aurora(StringBuilder s, boolean dark, long bg, long gray, long text, long hint, long acc) {
+        final long TEAL = 0xFF14B8A6L, CYAN = 0xFF22D3EEL, INDIGO = 0xFF818CF8L, MINT = 0xFF5EEAD4L;
+        long accent = dark ? MINT : 0xFF0D9488L;
+        long onAccent = dark ? 0xFF04201CL : 0xFFFFFFFFL;
+        long glassBase = dark ? 0xFF101A19L : 0xFFF7FBFAL;
+        // your messages: teal → indigo gradient
+        put(s, "chat_outBubbleGradient", dark ? 0xFF4F46E5L : 0xFF6366F1L);
+        put(s, "chat_outBubbleGradientSelectedOverlay", 0x14000000L);
+        // liquid glass panels (top panel, bottom tabs, chat header, input island, menus, sheets)
+        put(s, "glass_targetMainTabs", glassBase); put(s, "glass_targetMainTopPanel", glassBase);
+        put(s, "glass_tabUnselected", hint); put(s, "glass_tabSelected", accent); put(s, "glass_tabSelectedText", accent);
+        put(s, "glass_defaultIcon", dark ? 0xFF9FB7B2L : 0xFF5F7570L); put(s, "glass_defaultText", text);
+        put(s, "chat_topPanelBackground", glassBase); put(s, "chat_messagePanelBackground", glassBase);
+        put(s, "actionBarDefaultSubmenuBackground", dark ? 0xFF131D1CL : 0xFFFFFFFFL);
+        put(s, "actionBarDefaultSubmenuSeparator", dark ? 0x14FFFFFFL : 0x0F000000L);
+        put(s, "undo_background", dark ? 0xEE16221FL : 0xEE0E1A17L);
+        // folder tabs
+        put(s, "actionBarTabActiveText", accent); put(s, "actionBarTabUnactiveText", hint);
+        put(s, "actionBarTabLine", accent); put(s, "actionBarTabSelector", dark ? 0x1A5EEAD4L : 0x140D9488L);
+        put(s, "chats_tabUnreadActiveBackground", accent); put(s, "chats_tabUnreadUnactiveBackground", hint);
+        // chat list
+        put(s, "chats_unreadCounter", TEAL); put(s, "chats_unreadCounterMuted", dark ? 0xFF3A4A47L : 0xFFB4C4C0L);
+        put(s, "chats_unreadCounterText", 0xFFFFFFFFL); put(s, "chats_mentionIcon", 0xFFFFFFFFL);
+        put(s, "dialogReactionMentionBackground", 0xFFF472B6L); put(s, "chats_onlineCircle", MINT);
+        put(s, "chats_secretName", accent); put(s, "chats_secretIcon", accent);
+        put(s, "chats_verifiedBackground", CYAN); put(s, "chats_verifiedCheck", 0xFFFFFFFFL);
+        put(s, "chats_sentCheck", accent); put(s, "chats_sentReadCheck", accent);
+        put(s, "topics_unreadCounter", TEAL); put(s, "topics_unreadCounterMuted", dark ? 0xFF3A4A47L : 0xFFB4C4C0L);
+        put(s, "dialogSearchBackground", dark ? 0xFF16221FL : 0xFFEAF3F1L); put(s, "dialogSearchHint", hint);
+        put(s, "dialogSearchIcon", hint); put(s, "dialogSearchText", text);
+        put(s, "groupcreate_cursor", accent);
+        // floating button (now featuredStickers_addButton in Telegram)
+        put(s, "featuredStickers_addButton", TEAL); put(s, "featuredStickers_addButtonPressed", 0xFF0F9488L);
+        put(s, "featuredStickers_buttonText", 0xFFFFFFFFL); put(s, "chats_actionIcon", 0xFFFFFFFFL);
+        // avatars without a photo: aurora pairs (top → bottom gradient)
+        long[][] av = {
+                {0xFFFF8A8AL, 0xFFE0457BL}, {0xFFFFB86BL, 0xFFF0743EL}, {0xFFB79CFFL, 0xFF7C5CF2L},
+                {0xFF6BE3B0L, 0xFF14B8A6L}, {0xFF5EEAD4L, 0xFF0891B2L}, {0xFF7DD3FCL, 0xFF6366F1L}, {0xFFF9A8D4L, 0xFFD946EFL}};
+        String[] names = {"Red", "Orange", "Violet", "Green", "Cyan", "Blue", "Pink"};
+        for (int k = 0; k < names.length; k++) {
+            put(s, "avatar_background" + names[k], av[k][0]);
+            put(s, "avatar_background2" + names[k], av[k][1]);
+        }
+        put(s, "avatar_backgroundSaved", CYAN); put(s, "avatar_background2Saved", INDIGO);
+        put(s, "avatar_backgroundArchived", dark ? 0xFF2A3A37L : 0xFFB4C4C0L); put(s, "avatar_backgroundArchivedHidden", TEAL);
+        put(s, "avatar_text", 0xFFFFFFFFL);
+        put(s, "avatar_backgroundActionBarBlue", dark ? 0xFF0F1716L : 0xFF0EA39BL);
+        put(s, "avatar_subtitleInProfileBlue", dark ? MINT : 0xFFD5F4EDL); put(s, "avatar_actionBarSelectorBlue", 0x33FFFFFFL);
+        // chat header + input
+        put(s, "chat_status", accent);
+        put(s, "chat_messagePanelVoiceBackground", TEAL); put(s, "chat_messagePanelVoicePressed", 0xFF0F9488L);
+        put(s, "key_chat_messagePanelVoiceLock", hint); put(s, "key_chat_messagePanelVoiceLockBackground", glassBase);
+        put(s, "chat_recordedVoiceDot", 0xFFF472B6L); put(s, "chat_recordTime", hint); put(s, "chat_recordVoiceCancel", accent);
+        put(s, "chat_attachCheckBoxBackground", TEAL);
+        put(s, "chat_inReactionButtonBackground", dark ? 0x332DD4BFL : 0x220D9488L); put(s, "chat_outReactionButtonBackground", 0x33FFFFFFL);
+        put(s, "chat_inReactionButtonText", accent); put(s, "chat_outReactionButtonText", 0xFFFFFFFFL);
+        // menus, sheets, dialogs
+        put(s, "dialogIcon", hint); put(s, "dialogLineProgress", TEAL); put(s, "dialogLineProgressBackground", dark ? 0x22FFFFFFL : 0x14000000L);
+        put(s, "dialogScrollGlow", gray); put(s, "dialogGrayLine", dark ? 0x14FFFFFFL : 0x12000000L); put(s, "dialogShadowLine", dark ? 0x14FFFFFFL : 0x12000000L);
+        put(s, "dialogFloatingButton", TEAL); put(s, "dialogFloatingIcon", 0xFFFFFFFFL); put(s, "dialogRoundCheckBoxCheck", 0xFFFFFFFFL);
+        put(s, "dialogRadioBackground", hint); put(s, "dialogRadioBackgroundChecked", TEAL);
+        put(s, "dialogCheckboxSquareBackground", TEAL); put(s, "dialogCheckboxSquareCheck", 0xFFFFFFFFL); put(s, "dialogCheckboxSquareUnchecked", hint);
+        put(s, "windowBackgroundGrayShadow", 0x00000000L);
+        // switches, checkboxes, radios
+        put(s, "radioBackground", hint); put(s, "radioBackgroundChecked", TEAL);
+        put(s, "checkboxSquareBackground", TEAL); put(s, "checkboxSquareCheck", 0xFFFFFFFFL); put(s, "checkboxSquareUnchecked", hint);
+        put(s, "switchTrackBlueSelector", 0x1A14B8A6L); put(s, "switchTrackBlueSelectorChecked", 0x2614B8A6L);
+        put(s, "switchTrack", dark ? 0xFF2A3A37L : 0xFFC9D6D3L); put(s, "switchTrackChecked", TEAL);
+        put(s, "switch2Track", dark ? 0xFF2A3A37L : 0xFFC9D6D3L); put(s, "switch2TrackChecked", TEAL);
+        put(s, "switchTrackBlue", dark ? 0xFF2A3A37L : 0xFFC9D6D3L); put(s, "switchTrackBlueChecked", TEAL);
+        // profile
+        put(s, "profile_actionBackground", TEAL); put(s, "profile_actionPressedBackground", 0xFF0F9488L); put(s, "profile_actionIcon", 0xFFFFFFFFL);
+        put(s, "profile_verifiedBackground", CYAN); put(s, "profile_verifiedCheck", 0xFFFFFFFFL); put(s, "profile_creatorIcon", accent);
+        put(s, "profile_tabText", hint); put(s, "profile_tabSelectedText", accent); put(s, "profile_tabSelectedLine", accent);
+        put(s, "profile_tabSelector", dark ? 0x1A5EEAD4L : 0x140D9488L);
+        // links, accents everywhere
+        put(s, "windowBackgroundWhiteBlueButton", accent); put(s, "windowBackgroundWhiteBlueIcon", accent);
+        put(s, "listSelectorSDK21", dark ? 0x145EEAD4L : 0x0F0D9488L);
+        put(s, "fastScrollActive", TEAL);
     }
 
     private static Method findStaticMethod(Class<?> cl, String name, int params) {

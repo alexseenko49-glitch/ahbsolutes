@@ -172,6 +172,42 @@ public class AHbsoluteAurora {
         ring.clearShadowLayer();
     }
 
+    private static final Paint tab = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final Paint tabRim = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    /** FilterTabsView: the selected folder becomes a glowing aurora pill (false = Telegram draws its own) */
+    public static boolean tabPill(Canvas canvas, android.graphics.Rect b) {
+        if (!on() || b == null || b.width() <= 0) return false;
+        tmp.set(b);
+        float r = tmp.height() / 2f;
+        boolean dark = dark();
+        tab.setShader(new LinearGradient(tmp.left, 0, tmp.right, 0, new int[]{TEAL, CYAN, INDIGO}, null, Shader.TileMode.CLAMP));
+        tab.setAlpha(dark ? 70 : 52);
+        tab.setShadowLayer(AndroidUtilities.dp(8), 0, 0, dark ? 0x552DD4BF : 0x332DD4BF);
+        canvas.drawRoundRect(tmp, r, r, tab);
+        tab.clearShadowLayer();
+        tabRim.setStyle(Paint.Style.STROKE);
+        tabRim.setStrokeWidth(Math.max(1f, AndroidUtilities.dp(1)));
+        tabRim.setShader(new LinearGradient(tmp.left, tmp.top, tmp.right, tmp.bottom, dark ? 0x995EEAD4 : 0x8014B8A6, dark ? 0x40818CF8 : 0x33818CF8, Shader.TileMode.CLAMP));
+        canvas.drawRoundRect(tmp, r, r, tabRim);
+        return true;
+    }
+
+    private static final java.util.WeakHashMap<Paint, Boolean> counted = new java.util.WeakHashMap<>();
+
+    /** DialogCell unread counter: aurora gradient fill while drawing (the shared paint is restored right after) */
+    public static void counterOn(Paint p, RectF r) {
+        try {
+            if (!on() || p != Theme.dialogs_countPaint) return;
+            p.setShader(new LinearGradient(r.left, r.top, r.right, r.bottom, TEAL, INDIGO, Shader.TileMode.CLAMP));
+            counted.put(p, Boolean.TRUE);
+        } catch (Throwable ignored) { }
+    }
+
+    public static void counterOff(Paint p) {
+        if (p != null && counted.remove(p) != null) p.setShader(null);
+    }
+
     /** kept for callers of the first Aurora version: now the refined specular rim */
     public static void drawEdge(Canvas canvas, RectF r, float topRadius, float bottomRadius, float alpha, boolean strong) {
         Path p = round(r, topRadius, bottomRadius);
