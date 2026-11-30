@@ -19,6 +19,9 @@ import java.io.InputStream;
 public class AHbsoluteTextures {
 
     private static Paint grain, frost;
+    private static Bitmap glow;
+    private static final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private static final android.graphics.RectF glowDst = new android.graphics.RectF();
     private static boolean tried;
     private static Typeface semibold, bold;
     private static boolean triedFont;
@@ -45,6 +48,7 @@ public class AHbsoluteTextures {
         if (c == null) { tried = false; return; }
         grain = tile(load(c, "aurora_grain.png"));
         frost = tile(load(c, "aurora_frost.png"));
+        glow = load(c, "aurora_glow.png");
     }
 
     /** frost + grain over a glass shape; strength 0..1 */
@@ -59,6 +63,18 @@ public class AHbsoluteTextures {
                 grain.setAlpha(Math.round((dark ? 255 : 200) * alpha));
                 canvas.drawPath(shape, grain);
             }
+        } catch (Throwable ignored) { }
+    }
+
+    /** soft aurora halo (night: additive light, day: gentle tint) centred at cx, cy */
+    public static void glow(Canvas canvas, float cx, float cy, float radius, float alpha, boolean dark) {
+        try {
+            init();
+            if (glow == null) return;
+            glowDst.set(cx - radius, cy - radius, cx + radius, cy + radius);
+            glowPaint.setAlpha(Math.round((dark ? 170 : 70) * alpha));
+            glowPaint.setXfermode(dark ? new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.ADD) : null);
+            canvas.drawBitmap(glow, null, glowDst, glowPaint);
         } catch (Throwable ignored) { }
     }
 

@@ -152,6 +152,8 @@ public class AHbsoluteAurora {
     public static void avatarRing(Canvas canvas, float cx, float cy, float radius, boolean active, float alpha) {
         float r = radius + AndroidUtilities.dp(3.5f);
         if (active) {
+            float pulse = 0.8f + 0.2f * (float) Math.sin(phase(3000) * Math.PI * 2);
+            AHbsoluteTextures.glow(canvas, cx, cy, radius * 1.9f * pulse, alpha * 0.8f, dark());
             ring.setStrokeWidth(AndroidUtilities.dp(2.2f));
             SweepGradient sg = new SweepGradient(cx, cy, new int[]{TEAL, CYAN, INDIGO, TEAL}, null);
             m.setRotate(phase(5200) * 360f, cx, cy);
