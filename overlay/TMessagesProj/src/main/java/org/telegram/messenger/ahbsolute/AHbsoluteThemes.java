@@ -155,7 +155,9 @@ public class AHbsoluteThemes {
         put(s, "player_actionBar", bg); put(s, "player_button", hint); put(s, "player_progress", acc);
 
         byte[] head = s.toString().getBytes(StandardCharsets.UTF_8);
-        byte[] img = readAsset(c, IDS[i] + ".jpg");
+        byte[] img;
+        // a calmer picture for the chat background when the design has one (e.g. design2_chat.jpg)
+        try { img = readAsset(c, IDS[i] + "_chat.jpg"); } catch (Throwable e) { img = readAsset(c, IDS[i] + ".jpg"); }
         File f = new File(c.getCacheDir(), "AHbsolute-" + NAMES[i] + ".attheme");
         try (FileOutputStream o = new FileOutputStream(f)) {
             o.write(head);
@@ -209,7 +211,9 @@ public class AHbsoluteThemes {
                 // is set, so reusing Telegram's "wallpaper.jpg" made the fresh picture disappear (wallpaper fell back to default)
                 String name = WP_PREFIX + IDS[i] + "_" + System.currentTimeMillis() + ".jpg";
                 File f = new File(dir, name);
-                try (FileOutputStream o = new FileOutputStream(f)) { o.write(readAsset(c, IDS[i] + ".jpg")); }
+                byte[] wpBytes;
+                try { wpBytes = readAsset(c, IDS[i] + "_chat.jpg"); } catch (Throwable e) { wpBytes = readAsset(c, IDS[i] + ".jpg"); }
+                try (FileOutputStream o = new FileOutputStream(f)) { o.write(wpBytes); }
                 Class<?> owi = Class.forName("org.telegram.ui.ActionBar.Theme$OverrideWallpaperInfo");
                 java.lang.reflect.Constructor<?> ct = owi.getDeclaredConstructor();
                 ct.setAccessible(true);

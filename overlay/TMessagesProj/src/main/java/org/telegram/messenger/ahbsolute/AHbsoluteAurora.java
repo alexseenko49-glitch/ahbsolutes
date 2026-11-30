@@ -116,6 +116,8 @@ public class AHbsoluteAurora {
             fill.setColor(dark ? 0x122DD4BF : 0x0F0FB5A4);
             canvas.drawPath(p, fill);
         }
+        // 2b. frosted texture + fine grain (assets from the texture pass)
+        AHbsoluteTextures.overGlass(canvas, p, alpha * Math.min(1f, 0.35f + opacity), dark);
         // 3. light from the top
         float lh = Math.min(r.height(), AndroidUtilities.dp(90));
         light.setShader(new LinearGradient(0, r.top, 0, r.top + lh, dark ? 0x17FFFFFF : 0x8CFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
