@@ -59,7 +59,8 @@ public class AHbsoluteGlass {
             rim.setStrokeWidth(Math.max(1f, AndroidUtilities.density * 1.1f));
             if (out && AHbsoluteAurora.on()) {
                 // Aurora: your own messages get the flowing teal → indigo rim
-                rim.setShader(new LinearGradient(b.left, top, b.right, top + h, new int[]{0xCC5EEAD4, 0xAA22D3EE, 0xCCA5B4FC}, null, Shader.TileMode.CLAMP));
+                // Aurora: the bubble itself is a teal → indigo gradient (theme), so a bright glassy rim reads best
+                rim.setShader(new LinearGradient(0, top, 0, top + h, new int[]{0x99FFFFFF, 0x40FFFFFF, 0x26FFFFFF}, new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
             } else {
                 rim.setShader(new LinearGradient(0, top, 0, top + h, new int[]{0x99FFFFFF, 0x33FFFFFF, 0x1AFFFFFF}, new float[]{0f, 0.4f, 1f}, Shader.TileMode.CLAMP));
             }

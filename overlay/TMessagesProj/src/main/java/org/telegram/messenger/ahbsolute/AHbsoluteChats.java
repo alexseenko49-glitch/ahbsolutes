@@ -176,16 +176,28 @@ public class AHbsoluteChats extends RecyclerView.ItemDecoration {
                 View v = parent.getChildAt(i);
                 if (!(v instanceof DialogCell) || v.getVisibility() != View.VISIBLE) continue;
                 rect.set(v.getLeft() + v.getTranslationX(), v.getTop() + v.getTranslationY(), v.getRight() + v.getTranslationX(), v.getBottom() + v.getTranslationY());
-                if (b != null) {
+                if (aurora) {
+                    // Aurora card: frosted glass over the wallpaper, or a solid card with the same light / rim / shadow
+                    DialogCell cell = (DialogCell) v;
+                    boolean un = unread(cell);
+                    float op = b != null ? Math.max(10, Math.min(100, AHbsoluteProfile.glassOpacity())) / 100f : 1f;
+                    AHbsoluteAurora.card(canvas, rect, r, r, v.getAlpha(), color, op, un, false);
+                    if (un) AHbsoluteAurora.unreadPill(canvas, rect, v.getAlpha());
+                    try {
+                        org.telegram.messenger.ImageReceiver av = cell.avatarImage;
+                        float aw = av.getImageWidth();
+                        if (aw > 0) {
+                            float cx = rect.left + av.getImageX() + aw / 2f, cy = rect.top + av.getImageY() + av.getImageHeight() / 2f;
+                            AHbsoluteAurora.avatarRing(canvas, cx, cy, aw / 2f, un, v.getAlpha() * cell.getScaleX());
+                        }
+                    } catch (Throwable ignored) { }
+                } else if (b != null) {
                     AHbsoluteProfile.drawGlassSection(canvas, rect, r, r, v.getAlpha(), color);
                 } else {
                     paint.setColor(color);
                     paint.setAlpha(Math.round(255 * v.getAlpha()));
                     canvas.drawRoundRect(rect, r, r, paint);
-                    if (aurora) AHbsoluteAurora.drawEdge(canvas, rect, r, r, v.getAlpha(), false);
                 }
-                // Aurora: unread chats glow
-                if (aurora && unread((DialogCell) v)) AHbsoluteAurora.drawEdge(canvas, rect, r, r, v.getAlpha(), true);
             }
             if (aurora) AHbsoluteAurora.tick(parent);
         } catch (Throwable ignored) { }
@@ -280,12 +292,10 @@ public class AHbsoluteChats extends RecyclerView.ItemDecoration {
             int base = Theme.getColor(Theme.key_windowBackgroundWhite);
             float alpha = actionBar.getAlpha();
             if (mainWallpaper() && AHbsoluteProfile.bitmap(host.getContext()) != null) {
-                AHbsoluteProfile.drawGlassSection(canvas, pillRect, r, r, alpha, base);
+                if (AHbsoluteAurora.on()) AHbsoluteAurora.card(canvas, pillRect, r, r, alpha, base, Math.max(10, Math.min(100, AHbsoluteProfile.glassOpacity())) / 100f, false, true);
+                else AHbsoluteProfile.drawGlassSection(canvas, pillRect, r, r, alpha, base);
             } else if (AHbsoluteAurora.on()) {
-                pill.setColor(base);
-                pill.setAlpha(Math.round(255 * alpha));
-                canvas.drawRoundRect(pillRect, r, r, pill);
-                AHbsoluteAurora.drawEdge(canvas, pillRect, r, r, alpha, false);
+                AHbsoluteAurora.card(canvas, pillRect, r, r, alpha, base, 1f, false, true);
             } else {
                 pill.setColor(base);
                 pill.setAlpha(Math.round(255 * alpha));

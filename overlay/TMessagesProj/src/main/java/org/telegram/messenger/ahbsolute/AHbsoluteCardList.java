@@ -80,14 +80,17 @@ public class AHbsoluteCardList extends LinearLayout {
             if (glass) {
                 AHbsoluteProfile.drawGlassSection(canvas, g, r, r, 1f, color);
             } else {
-                paint.setColor(color);
-                canvas.drawRoundRect(g, r, r, paint);
-                if (AHbsoluteAurora.on()) AHbsoluteAurora.drawEdge(canvas, g, r, r, 1f, false);
+                if (AHbsoluteAurora.on()) {
+                    AHbsoluteAurora.card(canvas, g, r, r, 1f, color, 1f, false, false);
+                } else {
+                    paint.setColor(color);
+                    canvas.drawRoundRect(g, r, r, paint);
+                }
             }
             i = j + 1;
         }
         super.dispatchDraw(canvas);
-        if (AHbsoluteAurora.on()) postInvalidateDelayed(60);
+        if (AHbsoluteAurora.living() && glass) postInvalidateDelayed(60);
     }
 
     @Override

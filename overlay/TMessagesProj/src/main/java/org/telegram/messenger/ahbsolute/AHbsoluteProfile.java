@@ -340,6 +340,10 @@ public class AHbsoluteProfile {
 
     /** RecyclerListView.drawBackgroundRect() when ahbGlass is set: a frosted translucent card */
     public static void drawGlassSection(Canvas canvas, RectF rect, float topRadius, float bottomRadius, float alpha, int baseColor) {
+        if (AHbsoluteAurora.on()) {
+            AHbsoluteAurora.card(canvas, rect, topRadius, bottomRadius, alpha, baseColor, Math.max(10, Math.min(100, glassOpacity())) / 100f, false, false);
+            return;
+        }
         float op = Math.max(10, Math.min(100, glassOpacity())) / 100f;
         int a = Math.round(255 * op * Math.max(0f, Math.min(1f, alpha)));
         glassPaint.setColor((baseColor & 0x00FFFFFF) | (a << 24));
@@ -357,6 +361,5 @@ public class AHbsoluteProfile {
         strokePaint.setStrokeWidth(Math.max(1f, AndroidUtilities.density));
         strokePaint.setColor(dark ? 0x26FFFFFF : 0x59FFFFFF);
         canvas.drawPath(path, strokePaint);
-        if (AHbsoluteAurora.on()) AHbsoluteAurora.drawEdge(canvas, rect, topRadius, bottomRadius, alpha, false);
     }
 }
