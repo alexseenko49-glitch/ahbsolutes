@@ -44,8 +44,8 @@ public class AHbsoluteDesign {
     public static String title2() { return "Absolute Design 2"; }
 
     public static String subtitle2() {
-        return t("Design 2 «Aurora» — новый интерфейс: живое северное сияние на фоне, по краям стеклянных карточек переливается граница, непрочитанные чаты светятся, чаты появляются каскадом, бирюзовая кромка у ваших сообщений, капсула-панель, аватар слева с именем рядом.",
-                "Design 2 «Aurora» — a new interface: living northern lights in the background, flowing aurora edges on every glass card, glowing unread chats, chats float in one by one, a teal rim on your messages, capsule bar, avatar on the left with the name beside it.");
+        return t("Design 2 «Aurora» — Liquid Glass везде: каждый чат — отдельная стеклянная карточка, сквозь которую мягко видны обои, стеклянные капсула-панель, профиль, настройки и пузыри сообщений, бирюзово-индиговые ваши сообщения, шрифт Inter, аватар слева с именем рядом.",
+                "Design 2 «Aurora» — Liquid Glass everywhere: every chat is its own glass card with the wallpaper softly showing through, glass capsule bar, profile, settings and message bubbles, teal → indigo own messages, Inter font, avatar on the left with the name beside it.");
     }
 
     /** switches between off / Design 1 / Design 2 (the previous design is undone first) */
@@ -107,12 +107,14 @@ public class AHbsoluteDesign {
                     AHbsoluteUi.putStr("bar_margin", "14");
                     AHbsoluteUi.putStr("prof_av_pos", "1");
                     AHbsoluteUi.putStr("prof_name_align", "4");
-                    AHbsoluteUi.putStr("prof_glass_op", night ? "80" : "88");
                     AHbsoluteUi.putStr("prof_wp_blur", "2");
                     AHbsoluteUi.putStr("chat_radius", "22");
                     AHbsoluteUi.putStr("bar_radius", "99");
-                    // clean bubbles: solid surfaces and the teal → indigo gradient of your own messages
-                    if (AHbsoluteUi.getBool("msgglass")) AHbsoluteUi.toggle(c, "msgglass");
+                    // Liquid Glass everywhere: cards, capsule, profile, settings and the message bubbles
+                    if (!AHbsoluteUi.getBool("msgglass")) AHbsoluteUi.toggle(c, "msgglass");
+                    AHbsoluteUi.putStr("msgglass_op", night ? "70" : "74");
+                    AHbsoluteUi.putStr("prof_glass_op", night ? "62" : "66");
+                    AHbsoluteUi.putStr("chat_gap", "8");
                     if (AHbsoluteUi.getBool("livewall")) AHbsoluteUi.toggle(c, "livewall");
                     if (!AHbsoluteUi.getBool("textfall")) AHbsoluteUi.toggle(c, "textfall");
                 }

@@ -87,44 +87,145 @@ public class AHbsoluteAurora {
         return path;
     }
 
+    /* ------------------------------------------------------------ Liquid Glass ------------------------------------------------------------ */
+
+    public static final int KIND_CARD = 0, KIND_CAPSULE = 1;
+    /** the wallpaper last drawn behind the content: glass shows a strongly blurred copy of it, at the same place */
+    private static final java.util.WeakHashMap<Bitmap, Bitmap> frosted = new java.util.WeakHashMap<>();
+    private static Bitmap bdHeavy, lcHeavy;
+    private static int bdW, bdH, bdX, bdY, lcW, lcH;
+    private static final int[] loc = new int[2];
+    private static final android.graphics.Rect bSrc = new android.graphics.Rect();
+    private static final RectF bDst = new RectF();
+    private static final Paint bd = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+    private static final Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    /** remembers where (screen coordinates) and how big the wallpaper was drawn */
+    public static void backdrop(View host, Bitmap b, int w, int h, int dx, int dy) {
+        try {
+            if (b == null) return;
+            bdHeavy = heavy(b);
+            bdW = w; bdH = h;
+            if (host != null) { host.getLocationOnScreen(loc); bdX = loc[0] + dx; bdY = loc[1] + dy; }
+        } catch (Throwable ignored) { }
+    }
+
+    /** the wallpaper was just drawn at (0, 0, w, h) of the canvas that the next glass shapes (without a host view) use */
+    public static void local(Bitmap b, int w, int h) {
+        if (b == null || !on()) return;
+        lcHeavy = heavy(b);
+        lcW = w; lcH = h;
+    }
+
+    private static Bitmap heavy(Bitmap b) {
+        Bitmap f = frosted.get(b);
+        if (f == null || f.isRecycled()) {
+            if (frosted.size() > 3) frosted.clear();
+            f = frost(b);
+            if (f != null) frosted.put(b, f);
+        }
+        return f;
+    }
+
+    /** ~32dp gaussian-like blur: downscale to a tiny picture, then scale up in two smooth steps */
+    private static Bitmap frost(Bitmap b) {
+        try {
+            int w = Math.max(6, b.getWidth() / 48), h = Math.max(6, b.getHeight() / 48);
+            Bitmap tiny = Bitmap.createScaledBitmap(b, w, h, true);
+            Bitmap mid = Bitmap.createScaledBitmap(tiny, w * 4, h * 4, true);
+            Bitmap out = Bitmap.createScaledBitmap(mid, Math.max(16, b.getWidth() / 4), Math.max(16, b.getHeight() / 4), true);
+            if (tiny != mid && tiny != b) tiny.recycle();
+            if (mid != out && mid != b) mid.recycle();
+            return out;
+        } catch (Throwable e) { return null; }
+    }
+
     /**
-     * The Aurora glass card. {@code opacity} 0..1 of the frosted fill, {@code tint} = unread / highlighted,
-     * {@code big} = floating elements (capsule bar) get a deeper shadow.
+     * The Aurora glass card (kept for every caller): now Liquid Glass. {@code opacity} 0..1 of the tint,
+     * {@code big} = floating capsules (top bar) get the deeper shadow.
      */
     public static void card(Canvas canvas, RectF r, float top, float bottom, float alpha, int base, float opacity, boolean tint, boolean big) {
+        glass(canvas, null, r, top, bottom, alpha, base, opacity, big ? KIND_CAPSULE : KIND_CARD);
+    }
+
+    public static void glass(Canvas canvas, View host, RectF r, float rad, float alpha, int base, float opacity, Bitmap wall, int kind) {
+        glass(canvas, host, r, rad, rad, alpha, base, opacity, kind);
+    }
+
+    /**
+     * Liquid Glass, layer by layer (same recipe as the canvas prototype):
+     *  1. soft shadow outside the shape only
+     *  2. the wallpaper behind it, strongly blurred (frosted), exactly in place
+     *  3. tint with the surface colour (keeps text contrast ≥ 4.5:1)
+     *  4. specular sheen in the upper part
+     *  5. inner edge: light along the top, a faint dark line along the bottom — the thickness of the glass
+     *  6. hairline rim
+     */
+    public static void glass(Canvas canvas, View host, RectF r, float top, float bottom, float alpha, int base, float opacity, int kind) {
         if (r.width() <= 0 || r.height() <= 0 || alpha <= 0) return;
-        boolean dark = dark();
+        boolean dark = dark(), big = kind == KIND_CAPSULE;
         Path p = round(r, top, bottom);
-        // 1. soft shadow, outside the card only (so the frosted fill stays clean)
+        // 1. shadow
         if (Build.VERSION.SDK_INT >= 28) {
             canvas.save();
             canvas.clipOutPath(p);
-            // the shape itself is clipped away, only its shadow layer stays (hardware-accelerated since Android 9)
-            int sc = dark ? 0x80000000 : 0x1F103C36;
+            int sc = dark ? 0x8C000000 : 0x24103C36;
             shadow.setColor(0xFF000000);
-            shadow.setShadowLayer(AndroidUtilities.dp(big ? 14 : 9), 0, AndroidUtilities.dp(big ? 5 : 3),
+            shadow.setShadowLayer(AndroidUtilities.dp(big ? 16 : 10), 0, AndroidUtilities.dp(big ? 6 : 3),
                     Color.argb(Math.round(Color.alpha(sc) * alpha), Color.red(sc), Color.green(sc), Color.blue(sc)));
             canvas.drawPath(p, shadow);
             canvas.restore();
         }
-        // 2. frosted fill (+ teal tint)
-        int a = Math.round(255 * Math.max(0f, Math.min(1f, opacity)) * alpha);
+        canvas.save();
+        canvas.clipPath(p);
+        // 2. frosted wallpaper
+        boolean frosted = false;
+        Bitmap heavy = host != null ? bdHeavy : lcHeavy;
+        int W = host != null ? bdW : lcW, H = host != null ? bdH : lcH;
+        if (heavy != null && !heavy.isRecycled() && W > 0 && H > 0 && opacity < 0.99f) {
+            int ox = 0, oy = 0;
+            if (host != null) { host.getLocationOnScreen(loc); ox = bdX - loc[0]; oy = bdY - loc[1]; }
+            float sr = (float) W / H, br = (float) heavy.getWidth() / heavy.getHeight();
+            if (br > sr) {
+                int sw = Math.round(heavy.getHeight() * sr);
+                bSrc.set((heavy.getWidth() - sw) / 2, 0, (heavy.getWidth() - sw) / 2 + sw, heavy.getHeight());
+            } else {
+                bSrc.set(0, 0, heavy.getWidth(), Math.round(heavy.getWidth() / sr));
+            }
+            bDst.set(ox, oy, ox + W, oy + H);
+            bd.setAlpha(Math.round(255 * alpha));
+            canvas.drawBitmap(heavy, bSrc, bDst, bd);
+            frosted = true;
+        }
+        // 3. tint: a bit lighter over the frost so the colour of the wallpaper still glows through
+        float op = Math.max(0f, Math.min(1f, opacity));
+        if (frosted) op = Math.min(op, dark ? 0.72f : 0.70f);
+        int a = Math.round(255 * op * alpha);
         fill.setShader(null);
         fill.setColor((base & 0x00FFFFFF) | (a << 24));
         canvas.drawPath(p, fill);
-
-        // 3. light from the top
-        float lh = Math.min(r.height(), AndroidUtilities.dp(90));
-        float lh2 = Math.min(r.height(), AndroidUtilities.dp(48));
-        light.setShader(new LinearGradient(0, r.top, 0, r.top + lh2, dark ? 0x0DFFFFFF : 0x99FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
+        // 4. specular sheen: strongest at the top edge, gone by ~55% of the height (max 56dp)
+        float sh = Math.min(r.height() * 0.55f, AndroidUtilities.dp(56));
+        light.setShader(new LinearGradient(0, r.top, 0, r.top + sh,
+                new int[]{dark ? 0x24FFFFFF : 0x8CFFFFFF, dark ? 0x08FFFFFF : 0x26FFFFFF, 0x00FFFFFF}, new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
         light.setAlpha(Math.round(255 * alpha));
         canvas.drawPath(p, light);
-        // 4. hairline rim
+        // 5. inner edge (stroke centred on the path, half of it is inside the clip)
+        float ew = Math.max(1.5f, AndroidUtilities.density * (big ? 2.4f : 2f));
+        edge.setStyle(Paint.Style.STROKE);
+        edge.setStrokeWidth(ew);
+        edge.setShader(new LinearGradient(0, r.top, 0, r.bottom,
+                new int[]{dark ? 0x59FFFFFF : 0xE6FFFFFF, dark ? 0x0FFFFFFF : 0x33FFFFFF, 0x00FFFFFF, dark ? 0x40000000 : 0x14103C36},
+                new float[]{0f, 0.18f, 0.6f, 1f}, Shader.TileMode.CLAMP));
+        edge.setAlpha(Math.round(255 * alpha));
+        canvas.drawPath(p, edge);
+        canvas.restore();
+        // 6. hairline rim
         hair.setStrokeWidth(Math.max(1f, AndroidUtilities.density * 0.75f));
-        hair.setColor(dark ? 0x12FFFFFF : 0x0F0A1E1A);
+        hair.setShader(null);
+        hair.setColor(dark ? 0x1AFFFFFF : 0x140A1E1A);
         hair.setAlpha(Math.round(Color.alpha(hair.getColor()) * alpha));
         canvas.drawPath(p, hair);
-        // (no coloured rims: the professional look is surface + hairline + soft light + depth)
     }
 
     /** glowing aurora pill on the left of an unread chat card */

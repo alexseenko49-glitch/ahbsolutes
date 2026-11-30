@@ -339,7 +339,10 @@ public class AHbsoluteSettingsUi {
                 canvas.drawColor(color(Theme.key_windowBackgroundGray));
                 if (AHbsoluteDesign.isOn(getContext())) {
                     Bitmap b = AHbsoluteProfile.bitmap(getContext());
-                    if (b != null) AHbsoluteProfile.drawWall(canvas, b, getWidth(), getHeight());
+                    if (b != null) {
+                        AHbsoluteProfile.drawWall(canvas, b, getWidth(), getHeight());
+                        AHbsoluteAurora.backdrop(this, b, getWidth(), getHeight(), 0, 0);
+                    }
                     AHbsoluteAurora.tick(this);
                 }
             }
@@ -357,8 +360,16 @@ public class AHbsoluteSettingsUi {
         if (list.getParent() instanceof View && ((View) list.getParent()).getParent() instanceof View) ((View) ((View) list.getParent()).getParent()).invalidate();
         list.gap(12);
 
+        // ---------- first visit: the step-by-step guide on top ----------
+        if (AHbsoluteTutorial.shouldShow(c)) {
+            list.addPlain(new AHbsoluteTutorial(c, list, null));
+            list.gap(12);
+        }
+
         // ---------- search ----------
-        list.addCard(searchField(c, list), -2);
+        View sf = searchField(c, list);
+        AHbsoluteTutorial.mark(sf, "#search");
+        list.addCard(sf, -2);
         list.gap(12);
 
         // ---------- preview ----------
@@ -370,6 +381,7 @@ public class AHbsoluteSettingsUi {
         design.setTextAndValueAndCheck(AHbsoluteDesign.title(), t("Новый интерфейс AHbsolute", "The new AHbsolute interface"),
                 AHbsoluteDesign.variant(c) == 1, false, true);
         sel(design);
+        AHbsoluteTutorial.mark(design, "#design");
         design.setOnClickListener(v -> {
             boolean on = AHbsoluteDesign.variant(c) != 1;
             String err = AHbsoluteDesign.setVariant(c, on ? 1 : 0);
@@ -735,7 +747,7 @@ public class AHbsoluteSettingsUi {
 
         // ---------- about ----------
         TextSettingsCell diag = new TextSettingsCell(c);
-        diag.setText(t("Диагностика", "Diagnostics"), false);
+        diag.setText(t("Диагностика", "Diagnostics"), true);
         sel(diag);
         // one tap: diagnostics; two quick taps: the version easter egg
         final Runnable showDiag = () -> {
@@ -759,6 +771,17 @@ public class AHbsoluteSettingsUi {
             }
         });
         list.addCard(diag, -2);
+        TextSettingsCell guide = new TextSettingsCell(c);
+        guide.setText(t("Показать обучение", "Show the guide"), false);
+        sel(guide);
+        guide.setOnClickListener(v -> {
+            AHbsoluteTutorial.setDone(c, false);
+            host.rebuild();
+            // back to the top, where the guide now is
+            for (android.view.ViewParent p = list.getParent(); p != null; p = p.getParent())
+                if (p instanceof android.widget.ScrollView) { ((android.widget.ScrollView) p).smoothScrollTo(0, 0); break; }
+        });
+        list.addCard(guide, -2);
         TextInfoPrivacyCell about = new TextInfoPrivacyCell(c);
         about.setText(t("AHbsolute — неофициальный клиент. Он использует Telegram API, но не создан и не одобрен Telegram.",
                 "AHbsolute is an unofficial client. It uses the Telegram API but is not made or endorsed by Telegram."));

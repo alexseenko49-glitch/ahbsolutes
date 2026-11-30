@@ -308,12 +308,14 @@ public class AHbsoluteProfile {
             Bitmap b = bitmapFor(view.getContext(), userId, chatId);
             if (b == null) return;
             drawWall(canvas, b, view.getWidth(), view.getHeight());
+            AHbsoluteAurora.backdrop(view, b, view.getWidth(), view.getHeight(), 0, 0);
             AHbsoluteAurora.tick(view);
         } catch (Throwable ignored) { }
     }
 
     /** wallpaper drawing used by every screen: living (Aurora) or still */
     public static void drawWall(Canvas canvas, Bitmap b, int w, int h) {
+        AHbsoluteAurora.local(b, w, h);
         if (AHbsoluteAurora.living()) AHbsoluteAurora.drawLiving(canvas, b, w, h);
         else {
             drawCover(canvas, b, w, h);
